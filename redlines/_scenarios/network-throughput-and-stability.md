@@ -26,8 +26,8 @@ Paired with `guides/_scenarios/network-throughput-and-stability.md`.
 
 ## P2 — Pseudo-Optimization / Anti-Pattern
 
-### `RL-THR-05` — Disabling Modern TCP Auto-Tuning or Importing Legacy Network Registry Packs
-- **Boundary**: Never disable OS TCP receive-window scaling or apply opaque third-party network-booster registry templates.
+### `RL-THR-05` — Disabling Modern TCP Auto-Tuning or Importing Legacy Network Tuning Packs
+- **Boundary**: Never disable OS TCP receive-window scaling or apply opaque third-party network-booster tuning packs.
 - **Failure Mechanism**: Disabling dynamic window scaling starves high-bandwidth-delay-product connections and undermines modern RFC-compliant congestion control.
 - **Safe Direction**: Preserve standard OS TCP auto-tuning and resolve measurable physical, queue, driver, or DNS bottlenecks.
 

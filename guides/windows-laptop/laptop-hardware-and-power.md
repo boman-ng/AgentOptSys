@@ -22,21 +22,20 @@
   2. Documented firmware ACPI/WMI interfaces and live battery telemetry (charge/discharge power draw, pack voltage, design vs. full-charge capacity).
 - **Trade-offs & Direction**:
   - **Hardware Hysteresis & Power Bypass**: Prefer firmware EC-managed dual thresholds so hardware enforces true AC power bypass (`0` net charge/discharge at upper bound) with zero background CPU load.
-  - **Hardened Cold-Boot Restoration**: If firmware drops thresholds after full power-off, apply the `_common` least-privilege persistence model (locked privileged directory/store, concurrency mutex, strict range allow-list, idempotent read-before-write on low-frequency boot/resume events) and remind users to perform periodic full cycles for fuel-gauge calibration.
+  - **Hardened Cold-Boot Restoration**: If firmware drops thresholds after full power-off, apply the `_common` least-privilege persistence model (respecting `RL-WLAP-03` standby and idempotency rules) and remind users to perform periodic full cycles for fuel-gauge calibration.
 - **Verification Dimensions**: Live telemetry confirms charging halts cleanly at upper threshold with power bypass; simulated drift and reboot restore limits idempotently; verify retention across full S5 cold shutdown; non-privileged tampering blocked.
 
 ## 3. Display Comfort & Color Pipeline (Conditional Diagnostic Branch)
 > **Trigger**: Engage only when the user reports harsh glare/cool shift after OEM debloat, washed-out contrast on battery, or multi-monitor color bleed. Leave well-calibrated displays untouched.
-- **Attention Signals**: Sudden harsh cool white point after removing a vendor 3D-LUT service, battery contrast shifting, or stacked blue-light filters fighting over display gamma.
+- **Attention Signals**: Sudden harsh cool white point after removing a vendor color-calibration service, battery contrast shifting, or stacked blue-light filters fighting over display gamma.
 - **Stop Boundary**: Stop if the display is comfortable and neutral; for strict professional color accuracy, require hardware colorimeter profiling rather than manual tuning.
 - **Inspection Dimensions**:
   1. **Output Ownership**: Confirm which GPU directly drives the built-in panel (integrated GPU on most hybrid laptops; discrete GPU color panels do not govern the internal screen).
-  2. **Panel & Pipeline Stack**: Panel dimming type (DC flicker-free vs. low-frequency PWM) before lowering brightness, native panel white-point/gamma baseline, driver dynamic-contrast/backlight interference, active per-monitor color profiles (checking for corrupt empty spool files), OS calibration loader state, and competing night-light filters.
-- **Trade-offs & Direction — Four-Layer Hierarchy**:
+  2. **Panel & Pipeline Stack**: Panel dimming type (DC flicker-free vs. low-frequency PWM) before lowering brightness, native panel white-point/gamma baseline, driver dynamic-contrast/backlight interference, active per-monitor color profiles (checking for corrupt or stale OS color-profile bindings), OS calibration loader state, and competing night-light filters.
+- **Trade-offs & Direction — Three-Layer Hierarchy**:
   1. **Physical Backlight**: On DC-dimmed panels, reduce excessive indoor brightness first to eliminate raw glare.
-  2. **Strip Driver Interference**: Disable battery dynamic-contrast/gamma-crushing features and remove corrupt empty color-spool files.
-  3. **Single Color Authority**: Reset all unused layers to neutral and pick one master: either a per-monitor-bound native OS color calibration profile (zero resident apps, external displays isolated, paired with an on-demand neutral reset toggle for color-critical work) or a single lightweight circadian scheduler over a neutral base. Prefer documented OS color APIs over undocumented vendor DLL calls.
-  4. **Readability Aids**: Offer optional interactive font-smoothing tuning and dark-mode scheduling without forcing overrides.
+  2. **Strip Driver Interference**: Disable battery dynamic-contrast/gamma-crushing features and remove corrupt or stale color-profile bindings.
+  3. **Single Color Authority**: Reset all unused layers to neutral and pick one master: either a per-monitor-bound native OS color calibration profile (zero resident apps, external displays isolated, paired with an on-demand neutral reset toggle for color-critical work) or a single lightweight circadian scheduler over a neutral base. Prefer documented OS color APIs over undocumented vendor interfaces.
 - **Verification Dimensions**: Hardware LUT/pipeline state readback matches target, simulated reset + native calibration reload proves reboot persistence, external monitors remain isolated, and human visual confirmation passes.
 
 ## 4. Hybrid-GPU & Wireless OEM Driver Boundaries

@@ -20,7 +20,7 @@ Inspect control capability before recommending any action:
 - **Verification Dimensions**: Outbound IPv6 works while unsolicited inbound probes drop, remote/cloud admin endpoints are unreachable, DMZ/stale forwards are closed, and guest clients cannot reach primary LAN subnets.
 
 ## 2. Wireless Encryption Transition & NAT/UPnP Access Boundary
-- **Attention Signals**: Primary Wi-Fi still permits deprecated legacy encryption (`WPA1`), guest network lacks isolation, or uncertainty exists over whether dynamic port mapping (UPnP) is actively needed vs. unused exposure.
+- **Attention Signals**: Primary Wi-Fi still permits deprecated legacy encryption, guest network lacks isolation, or uncertainty exists over whether dynamic port mapping (UPnP) is actively needed vs. unused exposure.
 - **Stop Boundary**: Do not force strict modern Wi-Fi encryption before auditing legacy IoT clients; do not disable UPnP if legitimate P2P/Overlay VPN traversal leases depend on it without a static replacement.
 - **Inspection Dimensions**:
   1. Connected client inventory to identify legacy IoT devices sensitive to modern authentication or mandatory management-frame protection, alongside actual encryption dropdown options exposed by Class A firmware.

@@ -4,7 +4,7 @@ Advisory system-architecture optimization horizons and risk guardrails for AI Ag
 
 ## 1. Context-Budget Loading
 1. Read `manifest.yaml` immediately after this file.
-2. Load only matching layers (`_common` + OS base + form-factor delta + probe-confirmed `_scenarios/*`).
+2. Run a lightweight read-only baseline probe (per §3.1) to load only matching layers: `_common` + matching platform base/delta (if applicable) + probe-confirmed `_scenarios/*`.
 3. **Mandatory 1:1 Pairing**: Always load the mirrored `redlines/` file for every loaded `guides/` scope before proposing any change.
 
 ## 2. Precedence & Redline Veto

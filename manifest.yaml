@@ -2,7 +2,7 @@ repository: AgentOptSys
 protocol: AGENTS.md
 
 loading_rules:
-  max_recommended_files_per_session: 6
+  max_recommended_files_per_session: 11 # Paired guides/ and redlines/ files across active layers + scenarios
   paired_redline_required: true
 
 common:
@@ -41,7 +41,7 @@ scenarios:
   multi-plane-networking:
     load_when:
       - Virtual TUN/TAP proxy coexists with physical NIC default routing
-      - Split-DNS or policy-table routing is active alongside an Overlay Mesh VPN
+      - Overlay Mesh VPN or Split-DNS is active, configured, or exhibiting connectivity, relay, or IPC faults
     guides:
       - guides/_scenarios/multi-plane-networking.md
     redlines:

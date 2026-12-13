@@ -11,19 +11,18 @@
   3. **Access Control Ownership**: Determine whether overlay interface inbound traffic is governed locally by host firewall rules or upstream via overlay network ACL policies.
 - **Trade-offs & Direction**:
   - **Centralized Encrypted DNS**: Terminate encrypted upstream DNS inside the active proxy/DNS core while routing private overlay and LAN zones explicitly.
-  - **Durable Policy Placement**: Configure coexistence rules inside persistent proxy/VPN configs or host firewall profiles rather than transient virtual-NIC registries.
+  - **Durable Policy Placement**: Configure coexistence rules inside persistent proxy/VPN configs or host firewall profiles rather than transient virtual-adapter OS state.
 - **Verification Dimensions**: Simultaneous end-to-end validation across all three planes (local LAN reachability, overlay peer & private-domain resolution, external proxied resolution) with zero leaks or loops.
 
 ## 2. Overlay VPN Resilience & Bottom-Up Recovery
 - **Attention Signals**: Overlay frontend appears disconnected, peer sessions drop to degraded relays, CLI status checks hang, or connectivity breaks following OS or client updates.
 - **Stop Boundary**: Do not alter router NAT settings, host firewalls, or wipe client identity directories before confirming L0 daemon registration and L1 upgrade timelines.
 - **Inspection Dimensions**:
-  1. **L0 — Service & IPC**: Background service existence, automatic startup state, active daemon process (distinct from tray UI), and IPC endpoint readiness.
-  2. **L1 — Upgrade & Coexistence Races**: Correlate client binary update times with OS update reboots, concurrent proxy-kernel restarts, security-service crashes/timeouts, and host firewall config-read errors.
-  3. **L2 — Control Plane & NAT Depth**: Control/relay server reachability, peer version parity, and NAT depth (e.g., upstream WAN/UPnP reporting private/CGNAT space reveals Double NAT).
-  4. **L3 — OS Policy Table Integrity**: Virtual interface health, routing coexistence, and OS Split-DNS / name-resolution policy table corruption errors.
+  1. **L0 — Service & IPC**: Background service existence, automatic startup state, active daemon process (distinct from client frontend), and IPC endpoint readiness.
+  2. **L1 — Lifecycle & Coexistence Races**: Correlate client binary update times with OS update reboots, concurrent proxy-kernel restarts, security-service crashes/timeouts, and host firewall config-read errors.
+  3. **L2 — Effective Control Plane & Traversal**: Verify upstream control/relay reachability, peer version parity, and NAT depth (upstream WAN/UPnP reporting private/CGNAT space reveals Double NAT).
+  4. **L3 — Coexistence & Integration Plane**: Inspect virtual interface health, routing coexistence with neighboring tunnels, and OS Split-DNS / name-resolution policy table integrity.
 - **Trade-offs & Direction**:
   - **Lossless Recovery Over Reinstall**: If persisted configuration and cryptographic peer identity remain intact after a broken upgrade, re-register and restart the system service in place rather than reinstalling.
-  - **Unattended Continuity**: On remote hosts relying on an Overlay VPN as the primary lifeline, avoid uncontrolled background self-updates unless paired with a watchdog or out-of-band path.
-  - **Signal vs. Benign Noise**: Filter harmless cross-platform config placeholders and defensive anti-loop warnings before chasing phantom misconfigurations.
+  - **Signal vs. Benign Noise**: Filter harmless cross-platform config placeholders and expected tunnel loop-prevention warnings before chasing phantom misconfigurations.
 - **Verification Dimensions**: Daemon running with automatic startup, control plane and relays healthy, peers reconnected, frontend reattached to IPC, and clean OS DNS policy telemetry.

@@ -30,7 +30,7 @@
 - **Stop Boundary**: Stop when negotiated PHY speed matches hardware capability, interface error counters are negligible, and single-stream TCP throughput approaches expected line rate.
 - **Inspection Dimensions**:
   1. Physical layer first: cable integrity, switch port negotiation, duplex state, and interface error/discard counters.
-  2. OS transport stack sanity: confirm modern TCP receive-window auto-tuning and congestion control remain enabled (not sabotaged by prior registry tweaks).
+  2. OS transport stack sanity: confirm modern TCP receive-window auto-tuning and congestion control remain enabled (not sabotaged by prior OS transport overrides).
   3. Suspect NIC power-saving and offload controls (energy-efficient link states, coalescing, segmentation, checksum offloads).
 - **Trade-offs & Direction**:
   - **Hardware Before Software**: Resolve physical cabling or port-negotiation faults before touching OS transport parameters.

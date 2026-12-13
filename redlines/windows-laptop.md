@@ -19,8 +19,8 @@ Paired with `guides/windows-laptop/laptop-hardware-and-power.md`.
 - **Failure Mechanism**: Modern Standby cycles frequently during screen-off maintenance; repeated writes cause unnecessary wakeups and accelerate EC/NVRAM write wear.
 - **Safe Direction**: Trigger only on delayed boot and explicit system resume events, guarded by concurrency locking and idempotent read-before-write checks.
 
-### `RL-WLAP-04` — Stacking Concurrent Color Transforms or Patching Undocumented OS Binary Blobs Without Backup
-- **Boundary**: Never enable multiple overlapping color-temperature / blue-light controllers simultaneously, and never mutate undocumented serialized OS display-state blobs without backing up raw state and respecting state versioning.
+### `RL-WLAP-04` — Stacking Concurrent Color Transforms or Patching Undocumented OS Blobs Without Backup
+- **Boundary**: Never enable multiple overlapping color-temperature / blue-light controllers simultaneously, and never patch undocumented OS configuration blobs or vendor-private interfaces without raw-state backup.
 - **Failure Mechanism**: Stacked transforms crush highlight headroom, fight over the hardware LUT on wake, and create severe tint artifacts; corrupting serialized state breaks OS display settings reconciliation.
 - **Safe Direction**: Enforce a single color-control authority (resetting all unused layers to neutral) and prefer documented OS color-management interfaces over raw binary patching.
 

@@ -44,6 +44,6 @@ Paired with `guides/windows-common/security-and-network.md` and `guides/windows-
 ## P2 — Pseudo-Optimization / Anti-Pattern
 
 ### `RL-WIN-08` — Applying Legacy Windows Tweak Myths Against Healthy Baselines
-- **Boundary**: Never disable or blindly cap virtual memory ignoring peak commit charge and crash-dump needs; never disable healthy OS indexing/prefetch, enable filesystem compression on ample storage, purge inert orphaned firewall/proxy metadata, alter DCOM ACLs, or re-enable deprecated TLS versions to silence benign event chatter.
+- **Boundary**: Never disable or blindly cap virtual memory ignoring peak commit charge and crash-dump needs; never disable healthy OS indexing/prefetch, enable filesystem compression on ample storage, purge inert orphaned firewall/proxy metadata, alter core system-component ACLs, or re-enable deprecated cryptographic protocols just to silence benign event chatter.
 - **Failure Mechanism**: Starving virtual memory causes sudden out-of-memory crashes under commit spikes; disabling healthy OS services degrades responsiveness; weakening TLS or system ACLs introduces security regressions for zero gain.
 - **Safe Direction**: Intervene only where quantitative telemetry identifies a concrete bottleneck or untrusted attack surface.

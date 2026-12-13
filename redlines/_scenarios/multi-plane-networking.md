@@ -26,7 +26,7 @@ Paired with `guides/_scenarios/multi-plane-networking.md`.
 
 ## P2 — Pseudo-Optimization / Anti-Pattern
 
-### `RL-NET-05` — Treating Inactive Cross-Platform Defaults or Defensive Anti-Loop Warnings as Fatal Faults
-- **Boundary**: Never edit cross-platform config placeholders for disabled features or chase defensive anti-loop warnings blocking overlay-over-overlay underlay traffic without checking active feature flags and peer connectivity.
+### `RL-NET-05` — Treating Inactive Feature Defaults or Expected Anti-Loop Guards as Fatal Faults
+- **Boundary**: Never modify inactive cross-platform config placeholders or suppress benign tunnel loop-prevention warnings without verifying active feature flags and live peer/relay health.
 - **Failure Mechanism**: Unnecessary edits corrupt valid configs or break upgrades while wasting diagnostic effort on benign safety guards.
-- **Safe Direction**: Verify active feature flags and live peer/relay sessions first; treat peer candidate leakage as low-priority version hygiene.
+- **Safe Direction**: Verify active feature flags and live peer/relay sessions first; treat minor non-fatal diagnostic chatter as low-priority maintenance.

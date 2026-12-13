@@ -6,7 +6,7 @@ Paired with `guides/_common/methodology.md`.
 
 ### `RL-COM-01` — High-Impact Mutations Without Encryption Recovery Keys & Rollback Capacity
 - **Boundary**: Never modify firmware, bootloaders, core drivers, or primary network boundaries without verified disk-encryption recovery keys and confirmed rollback headroom.
-- **Failure Mechanism**: A failed driver, boot-PCR change, or evicted snapshot turns a routine change into unbootable data loss.
+- **Failure Mechanism**: A failed driver, boot-chain or firmware-measurement change, or evicted snapshot turns a routine change into unbootable data loss.
 - **Safe Direction**: Verify encryption recovery material, expand snapshot/restore quota if constrained, and stage offline backups before writing state.
 
 ### `RL-COM-02` — Unprotected Self-Updates on Unattended In-Band Remote Access Planes
