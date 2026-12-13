@@ -1,21 +1,11 @@
-version: "1.0"
 repository: AgentOptSys
-description: Platform-partitioned, hardware-agnostic optimization directions and high-risk guardrails for AI Agents.
 protocol: AGENTS.md
 
 loading_rules:
-  max_recommended_files_per_session: 5
+  max_recommended_files_per_session: 6
   paired_redline_required: true
-  precedence:
-    - P0_redlines
-    - explicit_user_requirements
-    - scenario_overlays
-    - platform_delta
-    - os_base
-    - common
 
 common:
-  maturity: empirical
   guides:
     - guides/_common/methodology.md
   redlines:
@@ -23,10 +13,8 @@ common:
 
 platforms:
   windows-common:
-    maturity: empirical
-    os_era: "Windows 10 22H2+ / Windows 11 22H2+"
-    inherits:
-      - common
+    scope: "Windows OS Base"
+    inherits: [common]
     guides:
       - guides/windows-common/security-and-network.md
       - guides/windows-common/runtime-drivers-storage.md
@@ -34,20 +22,16 @@ platforms:
       - redlines/windows-common.md
 
   windows-laptop:
-    maturity: empirical
-    os_era: "Windows 11 22H2+ (Modern Standby S0ix capable laptops)"
-    inherits:
-      - windows-common
+    scope: "Windows Portable Form-Factor Delta"
+    inherits: [windows-common]
     guides:
       - guides/windows-laptop/laptop-hardware-and-power.md
     redlines:
       - redlines/windows-laptop.md
 
   router-and-gateway:
-    maturity: empirical
-    os_era: "Consumer/ISP Class A WebUI & Open/Enterprise Class B Firmware"
-    inherits:
-      - common
+    scope: "Edge Routers, Mesh Gateways & Upstream CPE Boundaries"
+    inherits: [common]
     guides:
       - guides/router-and-gateway/boundary-wifi-and-nat.md
     redlines:
@@ -55,54 +39,19 @@ platforms:
 
 scenarios:
   multi-plane-networking:
-    maturity: empirical
     load_when:
-      - Virtual TUN/TAP adapter coexists with physical NIC default routing
-      - Split-DNS or OS Name Resolution Policy Table (NRPT) is active
-      - Overlay Mesh VPN daemon (e.g., WireGuard-based) runs alongside a local proxy or NAT gateway
+      - Virtual TUN/TAP proxy coexists with physical NIC default routing
+      - Split-DNS or policy-table routing is active alongside an Overlay Mesh VPN
     guides:
       - guides/_scenarios/multi-plane-networking.md
     redlines:
-      - redlines/_scenarios-networking.md
+      - redlines/_scenarios/multi-plane-networking.md
 
   network-throughput-and-stability:
-    maturity: empirical
     load_when:
-      - Bandwidth falls significantly below negotiated PHY or ISP line rate
-      - Latency spikes under upload/download saturation (Bufferbloat)
-      - Selective TLS/HTTPS/SMB/SSH stalls occur over PPPoE or VPN tunnels (MTU/MSS blackhole)
-      - Wi-Fi suffers periodic DFS dropouts, high gateway jitter, or weak Mesh satellite speed
-      - Slow initial domain resolution (TTFB) or suboptimal CDN routing is observed
+      - Throughput lags negotiated link/line rate or latency spikes under load (Bufferbloat)
+      - Selective tunnel/PPPoE stalls, wireless instability, or slow/misrouted DNS occurs
     guides:
       - guides/_scenarios/network-throughput-and-stability.md
     redlines:
-      - redlines/_scenarios-throughput.md
-
-planned_platforms:
-  - windows-desktop
-  - linux-common
-  - linux-server
-  - linux-desktop
-
-p0_quick_index:
-  - id: RL-COM-01
-    source: redlines/_common.md
-    summary: Never modify firmware, boot, core drivers, or network boundaries without verified encryption recovery keys and rollback paths.
-  - id: RL-COM-02
-    source: redlines/_common.md
-    summary: Never allow unattended in-band remote access daemons (SSH/Overlay VPN) to self-update without watchdog or out-of-band recovery.
-  - id: RL-COM-03
-    source: redlines/_common.md
-    summary: Never store privileged (SYSTEM/root) scheduled scripts in standard-user-writable directories.
-  - id: RL-WIN-01
-    source: redlines/windows-common.md
-    summary: Never force-delete software hosting kernel or filesystem minifilter drivers without running its official uninstaller first.
-  - id: RL-WIN-02
-    source: redlines/windows-common.md
-    summary: Never replace core NIC or display drivers without an offline driver export and an active restore point.
-  - id: RL-WIN-03
-    source: redlines/windows-common.md
-    summary: Never run irreversible component-store cleanup that destroys update rollback chains on unverified or preview OS baselines.
-  - id: RL-RTR-01
-    source: redlines/router-and-gateway.md
-    summary: Never apply remote WAN or management firewall changes without auto-revert timeout or local out-of-band console access.
+      - redlines/_scenarios/network-throughput-and-stability.md

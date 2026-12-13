@@ -1,90 +1,31 @@
----
-id: guide-router-boundary-wifi-nat
-platform: router-and-gateway
-maturity: empirical
-os_era: "Consumer/ISP Class A WebUI & Open/Enterprise Class B Firmware"
-inherits:
-  - guides/_common/methodology.md
-linked_redlines:
-  - RL-COM-01
-  - RL-RTR-01
-  - RL-RTR-02
-  - RL-RTR-03
-  - RL-RTR-04
-  - RL-RTR-05
-last_reviewed: "2026-12"
----
+# Router & Gateway — Boundary Security, IPv6, Encryption & NAT
 
-# Router & Gateway — Boundary Security, IPv6, Wi-Fi & NAT Trade-offs
+> **Scope**: Edge security and access-control horizons for consumer/ISP routers, Mesh gateways, and upstream modems. (Defer radio throughput, Bufferbloat, and Mesh roaming tuning to `_scenarios/network-throughput-and-stability`.)
 
-> [!CAUTION]
-> **Synchronized Guardrail Summary** (Full definitions in [`redlines/router-and-gateway.md`](../../redlines/router-and-gateway.md)):
-> - `RL-RTR-01` (**P0**): Never apply remote WAN/management firewall edits without auto-revert or local wired OOB access.
-> - `RL-RTR-02` (**P1**): Audit active UPnP leases and P2P/Overlay VPN dependencies before disabling UPnP.
-> - `RL-RTR-03` (**P1**): Inventory legacy IoT clients before switching primary Wi-Fi to `WPA2/WPA3` or `WPA3-Only`.
-> - `RL-RTR-04` (**P1**): Never alter upstream ISP CPE bridge/VLAN/PPPoE settings without recorded credentials and physical access.
-
----
-
-## 0. Firmware Capability Classification (Inspect First)
-
-Before recommending actions, classify the target edge device:
-- **Class A — Closed Consumer Router / ISP CPE**: Managed strictly via constrained WebUI toggles (IPv6 firewall toggle, cloud management toggle, preset Wi-Fi encryption dropdowns, guest isolation, UPnP switch). Do **not** prescribe CLI firewall rules or custom `nftables`/`iptables` commands.
-- **Class B — Open / Enterprise Firmware** (e.g., OpenWrt, RouterOS, BSD-based gateways): Supports full CLI inspection, granular zone-based SPI rules, commit-confirm rollback timers, and custom VLAN/DNS policies.
-
----
+## 0. Firmware Control-Plane Classification
+Inspect control capability before recommending any action:
+- **Class A (Closed Consumer / ISP CPE)**: Constrained WebUI toggles only (IPv6 firewall switch, cloud-management toggle, preset encryption dropdowns, guest isolation, UPnP switch). Do not prescribe CLI firewall commands.
+- **Class B (Open / Enterprise Firmware)**: Full CLI/zone-firewall access, commit-confirm auto-revert timers, granular VLAN/routing/DNS policies.
 
 ## 1. Multi-Tier Edge Boundary & IPv6 Pass-Through Hardening
+- **Attention Signals**: LAN hosts hold globally routable public IPv6 addresses (especially behind upstream ISP modems with downstream IPv6 bridge/pass-through), unused vendor cloud/remote management is active, or DMZ/stale static port forwards exist.
+- **Stop Boundary**: Stop when IPv6 SPI firewall drops unsolicited inbound traffic, cloud/WAN admin access is off, DMZ and unused static forwards are closed, and guest networks isolate LAN subnets; when upstream CPE admin UI blocks automation, confirm manually with the user and enforce defense-in-depth downstream.
+- **Inspection Dimensions**:
+  1. IPv6 topology (native/prefix-delegation vs. bridge/pass-through where NAT provides zero implicit filtering) and IPv6 SPI firewall toggle state.
+  2. Upstream ISP CPE boundary: unused built-in Wi-Fi radio, firewall tier, and WAN management exposure.
+  3. Downstream router exposure: vendor cloud-management/app binding, WAN WebUI, DMZ host, static port forwards, and guest-to-LAN isolation.
+- **Trade-offs & Direction**:
+  - **Close Unsolicited IPv6 Ingress Immediately**: Enable IPv6 SPI firewall whenever hosts receive public IPv6 addresses.
+  - **Minimize Management Surface**: Disable unbound vendor cloud portals and WAN management; combine downstream boundary filtering with host firewall hardening for defense-in-depth against opaque upstream ISP CPEs.
+- **Verification Dimensions**: Outbound IPv6 works while unsolicited inbound probes drop, remote/cloud admin endpoints are unreachable, DMZ/stale forwards are closed, and guest clients cannot reach primary LAN subnets.
 
-### Baseline Signals
-- LAN hosts receive globally routable public IPv6 addresses (e.g., upstream ISP CPE issuing IPv6 Router Advertisements while the downstream router operates in IPv6 Bridge/Pass-Through mode), unused vendor cloud/remote management portals remain enabled, or DMZ/stale port-forwarding rules exist.
-
-### Stop / Do-Not-Touch Criteria
-- Stop if IPv6 SPI firewall is enabled (blocking unsolicited inbound while permitting established/related outbound), remote WAN/cloud management is disabled, DMZ/unused port forwards are off, and guest Wi-Fi client/LAN isolation is enabled.
-- If an upstream ISP CPE WebUI resists automated login or lacks granular controls, do not force brittle automation—verify manually with the user and enforce defense-in-depth at the downstream router and host firewalls.
-
-### What to Inspect (Read-Only)
-1. **IPv6 Topology & Exposure**: Determine whether the router runs Native/PD routing or IPv6 Bridge/Pass-Through, and whether the **IPv6 SPI Firewall** toggle is enabled.
-2. **Upstream CPE Boundary**: Check whether the upstream modem/gateway exposes an unused built-in Wi-Fi SSID, weak firewall level, or remote management port.
-3. **Management & Port Exposure**: Inspect vendor cloud-management/app-binding toggles, WAN WebUI access, DMZ host, virtual servers/static port forwards, and guest-network LAN isolation.
-
-### Strategy & Trade-offs
-- **Close Unsolicited IPv6 Inbound**: Enable the IPv6 SPI firewall on the primary router immediately whenever hosts hold public IPv6 addresses, especially in IPv6 Bridge/Pass-Through topologies where NAT provides zero implicit inbound filtering.
-- **Eliminate Unused Cloud Management**: Disable vendor cloud management or remote admin portals if not actively bound and required.
-- **Defense-in-Depth**: Pair router boundary hardening with host-level firewall convergence (`windows-common`) so a permissive upstream ISP modem cannot expose local services.
-
-### Verification Criteria
-- IPv6 outbound connectivity remains functional while unsolicited inbound IPv6 probes are dropped; cloud/WAN management endpoints are disabled; DMZ and stale static forwards remain closed; guest network cannot reach primary LAN subnets.
-
-### Linked Redlines
-- `RL-COM-01`, `RL-RTR-01`, `RL-RTR-04`
-
----
-
-## 2. Wi-Fi Encryption Transition, Mesh & NAT/UPnP Balance
-
-### Baseline Signals
-- Primary SSID still permits deprecated `WPA1` (`WPA-PSK/WPA2-PSK`), guest network lacks LAN isolation, or uncertainty exists around whether UPnP is safely needed vs unused.
-
-### Stop / Do-Not-Touch Criteria
-- Do not switch Wi-Fi encryption automatically without checking legacy IoT client compatibility.
-- Do not disable UPnP if an active Overlay VPN or P2P service holds legitimate leases and no static port-forward replacement is planned.
-- Do not hardcode Mesh channels or aggressive client-kick thresholds when Mesh handoff and RTT jitter are already clean.
-
-### What to Inspect (Read-Only)
-1. Connected client inventory (identifying older 2.4 GHz IoT devices that may reject PMF / `WPA3-SAE`).
-2. Available firmware encryption modes (noting that many Class A routers only offer `WPA/WPA2` or `WPA2/WPA3` without standalone `WPA2`).
-3. Active UPnP port-mapping table (mapping internal host IPs, UDP/TCP ports, and descriptions) and upstream NAT depth—if the router's WAN interface or UPnP IGD external IP reports an RFC1918 or CGNAT (`100.64.0.0/10`) address, confirm Double NAT / ISP CGNAT immediately.
-
-### Strategy & Trade-offs
-- **Wi-Fi Encryption Upgrade**: Prefer `WPA2-PSK/WPA3-SAE` to retire deprecated `WPA1`, but confirm legacy IoT tolerance with the user first (or isolate legacy IoT onto a dedicated 2.4 GHz VLAN/guest network).
-- **UPnP Retention vs Replacement**:
-  - *Keep UPnP* when active leases belong strictly to trusted LAN Overlay VPN/P2P peers and host firewalls are hardened;
-  - *Replace UPnP* with explicit static UDP port forwarding only when the peer runs on a static LAN DHCP lease and strict boundary minimalism is desired;
-  - *Disable UPnP* only after confirming zero legitimate traversal dependencies.
-
-### Verification Criteria
-- All expected household clients (including IoT) reconnect cleanly; Overlay VPN peers maintain direct/healthy connectivity without falling back to degraded relays; LAN gateway RTT and Mesh handoff remain stable.
-
-### Linked Redlines
-- `RL-RTR-02`, `RL-RTR-03`, `RL-RTR-05`
+## 2. Wireless Encryption Transition & NAT/UPnP Access Boundary
+- **Attention Signals**: Primary Wi-Fi still permits deprecated legacy encryption (`WPA1`), guest network lacks isolation, or uncertainty exists over whether dynamic port mapping (UPnP) is actively needed vs. unused exposure.
+- **Stop Boundary**: Do not force strict modern Wi-Fi encryption before auditing legacy IoT clients; do not disable UPnP if legitimate P2P/Overlay VPN traversal leases depend on it without a static replacement.
+- **Inspection Dimensions**:
+  1. Connected client inventory to identify legacy IoT devices sensitive to modern authentication or mandatory management-frame protection, alongside actual encryption dropdown options exposed by Class A firmware.
+  2. Active UPnP lease table (internal host, port, service purpose) and upstream NAT depth (private/CGNAT WAN addresses confirm Double NAT / ISP CGNAT).
+- **Trade-offs & Direction**:
+  - **Encryption vs. IoT Compatibility**: Retire deprecated legacy encryption toward transitional modern modes once legacy IoT tolerance is confirmed, or segment legacy IoT onto an isolated SSID/VLAN.
+  - **UPnP Trade-off**: Retain UPnP on trusted LANs with hardened hosts when active Overlay VPN/P2P peers depend on it; swap to explicit static port forwarding only for static-DHCP peers when boundary minimalism is preferred; disable UPnP only after confirming zero active traversal dependencies.
+- **Verification Dimensions**: All expected clients (including IoT) reconnect cleanly; Overlay VPN/P2P peers retain direct traversal without relay degradation; no unauthorized port-mapping leases exist.
