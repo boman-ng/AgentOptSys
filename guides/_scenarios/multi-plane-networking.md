@@ -64,8 +64,8 @@ last_reviewed: "2026-12"
 
 ### What to Inspect (Read-Only)
 - **L0 — Service & IPC**: Query OS service registration and startup type (`Automatic` / enabled systemd unit), confirm backend daemon process (not just tray UI), and verify IPC pipe/socket existence.
-- **L1 — Upgrade & Reboot Race Timeline**: Compare client binary modification timestamps against daemon shutdown logs and OS event logs (unexpected restarts, OS update reboots, security-product service timeouts) to detect half-finished auto-updates.
-- **L2 — Control Plane & Traversal**: Verify management/signal reachability, relay/STUN/TURN availability, NAT depth (e.g., double NAT behind upstream ISP NAT), and peer version skew.
+- **L1 — Upgrade, Coexistence & Reboot Race Timeline**: Compare client binary modification timestamps against daemon shutdown logs and OS event logs—correlating not only OS update reboots, but also concurrent TUN/proxy kernel service restarts, third-party security-product service crashes/timeouts (`SCM 7000`/`7009`/`7034`), and host firewall config-read access-denied errors (`Event 2042`) that contend for service locks, virtual NIC drivers, or DNS policy writes.
+- **L2 — Control Plane & Traversal**: Verify management/signal reachability, relay/STUN/TURN availability, peer version skew, and NAT depth—note that if the LAN router's UPnP IGD reports an RFC1918 or CGNAT (`100.64.0.0/10`) address as its own external WAN IP, the host is definitively behind Double NAT / ISP CGNAT.
 - **L3 — OS Network Stack & DNS Policy**: Inspect virtual interface creation, route table conflicts with coexisting TUN proxies, and OS Split-DNS / NRPT integrity errors in system event logs.
 
 ### Strategy & Trade-offs

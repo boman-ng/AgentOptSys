@@ -39,6 +39,7 @@ last_reviewed: "2026-12"
 1. Active TCP/UDP listeners mapped to owning PIDs and executable paths.
 2. Enabled inbound `Allow` firewall rules where `Profile` includes `Public` or `Any`, or `RemoteAddress` is `Any`, especially wildcard rules lacking a binary path.
 3. Unnecessary remote management services on personal/Home editions (e.g., `WinRM` listening on `5985`/`47001`).
+4. Local `hosts` file overrides (flagging unexpected redirections for human review) and system proxy flags (ignoring stale proxy server strings when `ProxyEnable = 0`).
 
 ### Strategy & Trade-offs
 - **Backup First**: Export the complete firewall policy (`.wfw`) into an administrator-only directory before any modification.
@@ -47,7 +48,7 @@ last_reviewed: "2026-12"
 - **Disable Unused Remote Management**: Stop and disable `WinRM` and its inbound rules on personal workstations that do not use PowerShell Remoting.
 
 ### Verification Criteria
-- Confirm zero unintended `Public`/`Any` allow rules on high-risk ports; confirm `WinRM` listeners drop to zero; verify trusted LAN/mesh SMB sharing still succeeds; verify rollback `.wfw` exists.
+- Confirm zero unintended `Public`/`Any` allow rules on high-risk ports; confirm `WinRM` listeners drop to zero; verify trusted LAN/mesh SMB sharing still succeeds; after reboot stability is confirmed, clean up temporary exported `.wfw` backup files from user-facing paths while retaining OS restore points.
 
 ### Linked Redlines
 - `RL-COM-01`, `RL-WIN-04`, `RL-WIN-09`

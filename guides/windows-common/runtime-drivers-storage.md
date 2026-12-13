@@ -14,6 +14,7 @@ linked_redlines:
   - RL-WIN-05
   - RL-WIN-07
   - RL-WIN-09
+  - RL-WIN-10
 last_reviewed: "2026-12"
 ---
 
@@ -26,6 +27,7 @@ last_reviewed: "2026-12"
 > - `RL-WIN-03` (**P0**): Never run `DISM /ResetBase` on preview or unverified patch baselines.
 > - `RL-WIN-05` (**P1**): Treat `3010` / reboot-pending driver exit codes as staged success, not failure.
 > - `RL-WIN-07` (**P1**): Verify signatures and PnP ownership before removing leftover services/directories during debloat.
+> - `RL-WIN-10` (**P1**): Inspect live DLL export tables and exact C ABI signatures before any native P/Invoke call.
 
 ---
 
@@ -45,7 +47,8 @@ last_reviewed: "2026-12"
 ### Strategy & Trade-offs
 - **Architecture & OEM Dependency Check**: Match candidate official WHQL packages against the device's `HardwareID`/`SUBSYS` and confirm whether switching driver models drops OEM companion virtual buses or RF calibration files.
 - **Separate Platform Chipset from Display Drivers**: Platform chipset/PEP/SMBus/GPIO drivers can generally be updated safely on their own without overwriting OEM-tuned integrated GPU drivers.
-- **Safe Execution Sequence**: Expand VSS quota if near full → create labeled Restore Point → export current working driver via `pnputil /export-driver` → stage local rollback command → install new WHQL package → branch properly on exit code `0` vs `3010` (reboot pending) → verify post-reboot.
+- **Safe Execution Sequence**: Expand VSS quota if near full → create labeled Restore Point → export current working driver via `pnputil /export-driver` → stage local rollback command → install new WHQL package → branch properly on exit code `0` vs `3010` (or documented chipset bootstrapper reboot-pending codes) → verify post-reboot.
+- **Avoid Automation False-Rollback Traps**: Never pass wildcards to `Get-PnpDevice -InstanceId` (causes false "device missing" rollbacks); use `${var}:` in PowerShell double-quoted strings so colons are not parsed as scope qualifiers; allow multi-minute timeout windows for silent chipset driver bootstrappers instead of killing slow installers prematurely.
 
 ### Verification Criteria
 - Device Manager reports zero error codes; linked virtual adapters (Bluetooth, Wi-Fi Direct) remain functional; quantitative delta confirms improvement (e.g., large-packet gateway ping RTT/jitter drop with 0% packet loss).
@@ -65,7 +68,7 @@ last_reviewed: "2026-12"
 - Never run `DISM /ResetBase` on preview or recently updated systems.
 
 ### What to Inspect (Read-Only)
-1. Top space consumers across user media caches, GPU/updater OTA installer caches, and leftover uninstall directories.
+1. Top space consumers across user media caches, GPU/updater OTA installer caches, multi-version side-by-side updater leftovers (messaging/office/conferencing suites), superseded large `DriverStore` GPU packages, and leftover uninstall directories.
 2. VSS allocated vs maximum shadow-storage size and current restore point inventory.
 3. Peak Commit Charge vs physical RAM + current `pagefile.sys` allocation.
 
@@ -97,12 +100,13 @@ last_reviewed: "2026-12"
 3. Orphaned startup entries, updater scheduled tasks, shell extensions that re-spawn background sync helpers on File Explorer launch, and hardware features currently owned by any OEM suite slated for removal (battery limit, display color LUT, OSD hotkeys).
 
 ### Strategy & Trade-offs
-- **Eliminate Dual-AV Overlap Safely**: Run the vendor suite's official uninstaller first; confirm Windows Defender cleanly assumes single-stack real-time protection; only after reboot/unload remove orphaned virtual devices, broken leftover services, or locked remnants.
+- **Eliminate Dual-AV Overlap & Perform Post-Reboot Second-Pass Sweep**: Run the vendor suite's official uninstaller first; confirm Windows Defender cleanly assumes single-stack real-time protection. Always perform a **second-pass audit after reboot**—dead kernel driver services (`SCM 7000`), orphaned virtual display/companion devices, and locked DLLs queued via pending-rename operations often surface cleanly only after a full restart.
+- **Event Log Noise vs. Actionable Fault Triage**: Distinguish benign background chatter (classic `DCOM 10016`, `Kernel-PnP 219` on functioning biometric/peripheral hardware, transient `Schannel` TLS warnings) from actionable failures (`SCM 7000` missing kernel binaries, `DNS Client 1023` NRPT corruption, storage I/O errors) before proposing invasive fixes.
 - **Audit Debloat Continuity Before Removal**: Removing a monolithic OEM manager often strips hidden hardware conveniences (EC battery charge thresholds, display eye-care LUTs). Plan lightweight, zero-resident OS-native replacements *before* or immediately after removal (see `windows-laptop`).
 - **Prune Dead Startup & Unwanted Overlays**: Disable confirmed dead services/updaters and optional GPU game overlays when unused; remember that Explorer shell extensions (e.g., cloud-drive virtual folders) can respawn sync daemons even after scheduled tasks are disabled.
 
 ### Verification Criteria
-- Post-reboot delta across quantitative metrics: boot time, available/committed memory, Memory Compression drop, active thread/process reduction, zero Device Manager anomalies, and clean single-stack AV status.
+- Post-reboot delta across quantitative metrics: boot time, available/committed memory, Memory Compression drop, active thread/process reduction, zero Device Manager anomalies, zero new `SCM 7000` errors, and clean single-stack AV status.
 
 ### Linked Redlines
-- `RL-COM-05`, `RL-WIN-01`, `RL-WIN-07`, `RL-WIN-09`
+- `RL-COM-05`, `RL-WIN-01`, `RL-WIN-07`, `RL-WIN-09`, `RL-WIN-10`

@@ -65,6 +65,19 @@ scenarios:
     redlines:
       - redlines/_scenarios-networking.md
 
+  network-throughput-and-stability:
+    maturity: empirical
+    load_when:
+      - Bandwidth falls significantly below negotiated PHY or ISP line rate
+      - Latency spikes under upload/download saturation (Bufferbloat)
+      - Selective TLS/HTTPS/SMB/SSH stalls occur over PPPoE or VPN tunnels (MTU/MSS blackhole)
+      - Wi-Fi suffers periodic DFS dropouts, high gateway jitter, or weak Mesh satellite speed
+      - Slow initial domain resolution (TTFB) or suboptimal CDN routing is observed
+    guides:
+      - guides/_scenarios/network-throughput-and-stability.md
+    redlines:
+      - redlines/_scenarios-throughput.md
+
 planned_platforms:
   - windows-desktop
   - linux-common

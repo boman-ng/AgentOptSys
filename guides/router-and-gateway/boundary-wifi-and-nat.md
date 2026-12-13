@@ -74,7 +74,7 @@ Before recommending actions, classify the target edge device:
 ### What to Inspect (Read-Only)
 1. Connected client inventory (identifying older 2.4 GHz IoT devices that may reject PMF / `WPA3-SAE`).
 2. Available firmware encryption modes (noting that many Class A routers only offer `WPA/WPA2` or `WPA2/WPA3` without standalone `WPA2`).
-3. Active UPnP port-mapping table (mapping internal host IPs, UDP/TCP ports, and descriptions) and whether the router WAN interface sits behind upstream ISP CGNAT/double NAT.
+3. Active UPnP port-mapping table (mapping internal host IPs, UDP/TCP ports, and descriptions) and upstream NAT depth—if the router's WAN interface or UPnP IGD external IP reports an RFC1918 or CGNAT (`100.64.0.0/10`) address, confirm Double NAT / ISP CGNAT immediately.
 
 ### Strategy & Trade-offs
 - **Wi-Fi Encryption Upgrade**: Prefer `WPA2-PSK/WPA3-SAE` to retire deprecated `WPA1`, but confirm legacy IoT tolerance with the user first (or isolate legacy IoT onto a dedicated 2.4 GHz VLAN/guest network).

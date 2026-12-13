@@ -35,7 +35,7 @@ Every audit or tuning engagement should follow six disciplined stages rather tha
 3. **Adversarial Self-Review & Over-Optimization Pruning**: Challenge every proposed tweak: *"Is this an enterprise compliance rule with negative personal-desktop ROI? Does it conflict with another coexistence layer? What happens after reboot?"* Drop anything that fails the ROI or Stop Criteria check.
 4. **Rollback & Precondition Gate**: Confirm encryption recovery keys, snapshot/shadow-copy space, offline backups, and local/OOB recovery before writing a single byte.
 5. **Single-Variable Execution**: Execute approved changes in small, logically isolated batches with explicit rollback commands ready.
-6. **Two-Stage Quantitative Verification**: Verify immediately after execution **and** after a full reboot or power-cycle when touching drivers, network protocols, services, or power policies.
+6. **Two-Stage Quantitative Verification & Temp Artifact Cleanup**: Verify immediately after execution **and** after a full reboot or power-cycle when touching drivers, network protocols, services, or power policies. Once stability is confirmed, delete temporary exported config/firewall backups left on Desktop or root directories (keeping internal OS restore points and driver stores intact) so temporary backups do not linger as sensitive exposure surfaces.
 
 ---
 
@@ -51,7 +51,7 @@ Every audit or tuning engagement should follow six disciplined stages rather tha
 
 ### Strategy & Trade-offs
 - **Personal Workstation vs. Server Compliance**: Personal hosts require usability (casting, local LAN sharing, standby wake, low-friction updates) alongside security. Converge untrusted profiles (`Public` / WAN) strictly while preserving trusted local workflows.
-- **Native First, Zero-Resident Preference**: When replacing bloated vendor suites or adding recurring hardware/system hygiene, prefer OS-native primitives (scheduled event triggers, native color calibration loaders, native firewall/security stacks) over adding new third-party background daemons.
+- **Native First, Zero-Resident & Zero-Dependency Preference**: When replacing bloated vendor suites, running diagnostics, or generating standard binary artifacts (such as ICC profiles), prefer OS-native primitives (scheduled event triggers, native color calibration loaders, native firewall/security stacks, zero-dependency OS-native scripting) over adding third-party background daemons or assuming external runtimes work without verification (e.g., OS app-execution alias stubs that exit `1` silently).
 
 ### Verification Criteria
 - Every applied optimization must map to at least one objective metric (delta in free storage, boot seconds, committed memory, thread count, packet RTT/jitter, closed listening port, or hardware state readback).

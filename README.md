@@ -45,6 +45,7 @@ v1.0 intentionally ships **only battle-tested, empirically validated platforms**
 | :--- | :--- | :--- | :--- |
 | **Universal Methodology** | [`guides/_common/methodology.md`](./guides/_common/methodology.md) | [`redlines/_common.md`](./redlines/_common.md) | Empirical |
 | **Scenario: Multi-Plane Networking** | [`guides/_scenarios/multi-plane-networking.md`](./guides/_scenarios/multi-plane-networking.md) | [`redlines/_scenarios-networking.md`](./redlines/_scenarios-networking.md) | Empirical |
+| **Scenario: Network Throughput & Stability** | [`guides/_scenarios/network-throughput-and-stability.md`](./guides/_scenarios/network-throughput-and-stability.md) | [`redlines/_scenarios-throughput.md`](./redlines/_scenarios-throughput.md) | Empirical |
 | **Windows Common (OS Base)** | [`guides/windows-common/security-and-network.md`](./guides/windows-common/security-and-network.md)<br>[`guides/windows-common/runtime-drivers-storage.md`](./guides/windows-common/runtime-drivers-storage.md) | [`redlines/windows-common.md`](./redlines/windows-common.md) | Empirical |
 | **Windows Laptop (Form-Factor Delta)** | [`guides/windows-laptop/laptop-hardware-and-power.md`](./guides/windows-laptop/laptop-hardware-and-power.md) | [`redlines/windows-laptop.md`](./redlines/windows-laptop.md) | Empirical |
 | **Router & Gateway (Edge Network)** | [`guides/router-and-gateway/boundary-wifi-and-nat.md`](./guides/router-and-gateway/boundary-wifi-and-nat.md) | [`redlines/router-and-gateway.md`](./redlines/router-and-gateway.md) | Empirical |

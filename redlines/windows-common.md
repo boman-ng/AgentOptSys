@@ -69,12 +69,18 @@ Shared guardrails for all Windows workstations (Desktop and Laptop). Inherited a
 - **Common Misconception / Trigger**: Testing a script only in an interactive shell and skipping end-to-end validation via the Task Scheduler under `SYSTEM`.
 - **Safe Alternative**: Use `.NET` static path helpers (e.g., `[System.IO.Path]::Combine`) and explicitly import required modules in dependency order (`Microsoft.PowerShell.Utility` → `Microsoft.PowerShell.Management` → `CimCmdlets`), then test-run via Task Scheduler and check `LastTaskResult`.
 
+### `RL-WIN-10` — Never Invoke Undocumented Native DLL / P-Invoke Exports by Guesswork
+- **Rule**: Never call vendor-supplied native DLL functions via P/Invoke without first inspecting the DLL's actual export table and confirming exact C ABI parameter counts, calling conventions, and struct layouts.
+- **Failure Mechanism**: Missing exports throw runtime entry-point errors, while mismatched C ABI parameter counts or pointer layouts immediately crash the host process with `0xC0000005` (`AccessViolationException`) or corrupt memory.
+- **Common Misconception / Trigger**: Copying unverified vendor SDK declarations from web snippets across different driver versions to toggle GPU or hardware features.
+- **Safe Alternative**: Prefer documented OS-native interfaces (WMI/CIM, WCS/MSCMS, standard Win32 APIs); when a vendor DLL call is strictly necessary, inspect its live export table first and isolate the probe in a disposable child process.
+
 ---
 
 ## P2 — Pseudo-Optimizations / Anti-Patterns
 
 ### `RL-WIN-09` — Never Follow Classic Windows "Tweak Myths" Against Healthy Baselines
-- **Rule**: Never blindly disable or artificially cap `pagefile.sys` without analyzing peak Commit Charge and crash-dump needs; never disable healthy `Windows Search` or `SysMain` when their memory/I/O overhead is negligible; never enable `CompactOS` or strip NTFS 8.3 names when storage headroom is abundant; never bulk-delete inert orphaned firewall rules or enable deprecated TLS 1.0/1.1 just to silence benign event logs.
+- **Rule**: Never blindly disable or artificially cap `pagefile.sys` without analyzing peak Commit Charge and crash-dump needs; never disable healthy `Windows Search` or `SysMain` when their memory/I/O overhead is negligible; never enable `CompactOS` or strip NTFS 8.3 names when storage headroom is abundant; never bulk-delete inert orphaned firewall rules, edit DCOM permissions to silence benign `DCOM 10016` chatter, clean inert disabled proxy strings (`ProxyEnable = 0`), or enable deprecated TLS 1.0/1.1 just to silence benign event logs.
 - **Failure Mechanism**: Disabling virtual memory triggers sudden OOM application crashes even on high-RAM hosts under high commit spikes; disabling search/prefetch degrades daily responsiveness; enabling legacy TLS weakens transport security for zero functional benefit.
 - **Common Misconception / Trigger**: Following outdated low-RAM / HDD-era "ultimate Windows debloat" guides on modern NVMe SSD systems.
 - **Safe Alternative**: Measure real baseline bottlenecks (boot time breakdown, commit charge, memory compression, active minifilters, listening sockets) and intervene only where telemetry proves measurable gain.

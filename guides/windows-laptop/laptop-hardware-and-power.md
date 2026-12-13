@@ -9,6 +9,7 @@ inherits:
 linked_redlines:
   - RL-COM-03
   - RL-COM-04
+  - RL-WIN-10
   - RL-WLAP-01
   - RL-WLAP-02
   - RL-WLAP-03
@@ -73,14 +74,14 @@ last_reviewed: "2026-12"
 
 ### Strategy & Trade-offs
 - **Hardware Hysteresis & AC Bypass**: Prefer firmware EC-managed dual thresholds (e.g., resume charging at lower threshold, stop at upper threshold such as 70%–90% office mode) so the EC enforces true AC power bypass (`0 mW` charge/discharge at target) with zero background CPU usage.
-- **Hardened Persistence Pattern**: If the EC loses thresholds on full power-off/cold boot, deploy a minimal `SYSTEM` scheduled task stored in an admin-locked `Program Files` directory, reading config from `HKLM`, triggered on delayed boot + `Power-Troubleshooter EventID 1`, using read-before-write idempotency and explicit module imports.
+- **Hardened Persistence Pattern**: If the EC loses thresholds on full power-off/cold boot, deploy a minimal `SYSTEM` scheduled task stored in an admin-locked `Program Files` directory, reading config from `HKLM`, guarded by a **global mutex** (preventing concurrent EC/WMI writes when boot and wake fire back-to-back) and **strict preset/range allow-list validation**, triggered on delayed boot + `Power-Troubleshooter EventID 1`, using read-before-write idempotency and explicit module imports.
 - **Periodic Gauge Calibration**: Remind the user to perform a full discharge/charge cycle every few months so the fuel gauge remains accurate.
 
 ### Verification Criteria
-- Telemetry confirms battery holds steady at the upper threshold with `0 mW` charge/discharge rate and reduced pack voltage; simulated drift/reboot restores thresholds automatically; second consecutive trigger skips write idempotently; non-admin users cannot edit script or config.
+- Telemetry confirms battery holds steady at the upper threshold with `0 mW` charge/discharge rate and reduced pack voltage; simulated drift/reboot restores thresholds automatically; second consecutive trigger skips write idempotently; invalid out-of-range inputs are rejected; observe retention across **S5 full cold shutdown**; non-admin users cannot edit script or config.
 
 ### Linked Redlines
-- `RL-COM-03`, `RL-WIN-08`, `RL-WLAP-03`
+- `RL-COM-03`, `RL-WIN-08`, `RL-WIN-10`, `RL-WLAP-03`
 
 ---
 
@@ -103,7 +104,7 @@ last_reviewed: "2026-12"
 1. **Layer 1 — Physical Backlight**: If DC-dimmed (no PWM flicker), reduce excessive 100% indoor brightness first to eliminate raw glare.
 2. **Layer 2 — Strip Driver Interference**: Disable aggressive battery contrast/gamma-crushing features (Vari-Bright / DPST / CABC) if they cause washed-out grays; remove corrupt 0-byte files in the OS color spool folder.
 3. **Layer 3 — Enforce Single Color Master**: Reset all unused color controllers to neutral (`6500K`/linear) and pick **exactly one** master based on user preference:
-   - *Constant warm comfort + zero resident apps + per-monitor isolation*: Generate a standard 16-bit `vcgt` ICC profile (zeroing the header MD5 Profile ID so WCS accepts it), bind strictly to the built-in panel PnP ID via native color management APIs, enable OS calibration management, and rely on the native Windows Calibration Loader task. (Tip: to achieve paper-white warmth without a reddish/pink cast, keep Red and Green channels close—within ~4–6%—while selectively attenuating Blue.)
+   - *Constant warm comfort + zero resident apps + per-monitor isolation*: Generate a standard 16-bit `vcgt` ICC profile (zeroing the header MD5 Profile ID so WCS accepts it), bind strictly to the built-in panel PnP ID via native color management APIs, enable OS calibration management, and rely on the native Windows Calibration Loader task. (Tip: to achieve paper-white warmth without a reddish/pink cast, keep Red and Green channels close—within ~4–6%—while selectively attenuating Blue.) Pair with a lightweight on-demand toggle (resetting to linear neutral for color-critical photo/video work, then re-triggering Calibration Loader to restore locked comfort) to complete the UX loop with zero background residency.
    - *Smooth circadian transition + automatic fullscreen/app pause*: Keep base ICC/driver at neutral `6500K` with OS Night Light off, and use a single reputable lightweight open-source scheduler.
 4. **Layer 4 — Readability Aids**: Offer optional interactive ClearType tuning and dark-mode scheduling without forcing overrides.
 
@@ -111,7 +112,7 @@ last_reviewed: "2026-12"
 - Confirm active hardware gamma/LUT readback matches target; simulate reset to linear identity and trigger the OS Calibration Loader task to prove reboot persistence; confirm external displays remain isolated; obtain user visual confirmation.
 
 ### Linked Redlines
-- `RL-COM-04`, `RL-WLAP-04`, `RL-WLAP-05`, `RL-WLAP-06`, `RL-WLAP-07`
+- `RL-COM-04`, `RL-WIN-10`, `RL-WLAP-04`, `RL-WLAP-05`, `RL-WLAP-06`, `RL-WLAP-07`
 
 ---
 
